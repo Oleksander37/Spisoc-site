@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Список покупок</title>
+
+<!-- Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Inter', sans-serif;
+}
+
+body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+}
+
+.container {
+    width: 100%;
+    max-width: 500px;
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(15px);
+    border-radius: 20px;
+    padding: 30px;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    border: 1px solid rgba(255,255,255,0.1);
+}
+
+h1 {
+    text-align: center;
+    color: #fff;
+    margin-bottom: 20px;
+}
+
+.input-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 20px;
+}
+
+input {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    border: none;
+    outline: none;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    transition: 0.3s;
+}
+
+input::placeholder {
+    color: #bbb;
+}
+
+input:focus {
+    background: rgba(255,255,255,0.15);
+}
+
+button {
+    padding: 12px 15px;
+    border-radius: 12px;
+    border: none;
+    cursor: pointer;
+    background: linear-gradient(45deg, #8e2de2, #4a00e0);
+    color: white;
+    font-weight: 600;
+    transition: 0.3s;
+}
+
+button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.4);
+}
+
+ul {
+    list-style: none;
+}
+
+li {
+    background: rgba(255,255,255,0.07);
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: 0.3s;
+    animation: fadeIn 0.3s ease;
+}
+
+li.completed span {
+    text-decoration: line-through;
+    color: #888;
+}
+
+li.completed {
+    background: rgba(0, 255, 150, 0.1);
+    transform: scale(0.98);
+}
+
+li button {
+    background: transparent;
+    font-size: 18px;
+}
+
+li button:hover {
+    color: #ff4d4d;
+}
+
+.clear-btn {
+    margin-top: 15px;
+    width: 100%;
+    background: linear-gradient(45deg, #ff416c, #ff4b2b);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@media(max-width: 480px){
+    .container{
+        padding: 20px;
+    }
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🛒 Список покупок</h1>
+
+    <div class="input-group">
+        <input type="text" id="itemInput" placeholder="Введіть продукт...">
+        <button onclick="addItem()">Додати</button>
+    </div>
+
+    <ul id="itemList"></ul>
+
+    <button class="clear-btn" onclick="clearList()">Очистити список</button>
+</div>
+
+<script>
+const itemInput = document.getElementById('itemInput');
+const itemList = document.getElementById('itemList');
+
+let items = JSON.parse(localStorage.getItem('shoppingList')) || [];
+
+function saveToLocalStorage(){
+    localStorage.setItem('shoppingList', JSON.stringify(items));
+}
+
+function render(){
+    itemList.innerHTML = '';
+    items.forEach((item, index) => {
+        const li = document.createElement('li');
+        if(item.completed) li.classList.add('completed');
+
+        const span = document.createElement('span');
+        span.textContent = item.text;
+        span.onclick = () => toggleItem(index);
+
+        const deleteBtn = document.createElement('button');
+        deleteBtn.innerHTML = '🗑️';
+        deleteBtn.onclick = () => deleteItem(index);
+
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        itemList.appendChild(li);
+    });
+}
+
+function addItem(){
+    const text = itemInput.value.trim();
+    if(text === '') return;
+
+    items.push({ text, completed: false });
+    itemInput.value = '';
+    saveToLocalStorage();
+    render();
+}
+
+function toggleItem(index){
+    items[index].completed = !items[index].completed;
+    saveToLocalStorage();
+    render();
+}
+
+function deleteItem(index){
+    items.splice(index, 1);
+    saveToLocalStorage();
+    render();
+}
+
+function clearList(){
+    items = [];
+    saveToLocalStorage();
+    render();
+}
+
+itemInput.addEventListener("keypress", function(e){
+    if(e.key === "Enter"){
+        addItem();
+    }
+});
+
+render();
+</script>
+
+</body>
+</html>
